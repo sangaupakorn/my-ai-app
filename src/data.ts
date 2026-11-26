@@ -18,6 +18,7 @@ export interface SheetItem {
   status?: string; // 'clearance' or others
   brand?: string; // Brand/manufacturer name from sheet if available
   barcode?: string; // Product barcode from sheet if available
+  productCode?: string; // Product SKU / code from sheet if available
 }
 
 export interface ReviewItem {
@@ -361,6 +362,11 @@ export function parseServiceRow(cells: string[], headers: string[], tabName: str
   const statusIdx = findColumnIndex(headers, ['status', 'สถานะ', 'สเตตัส']);
   const brandIdx = findColumnIndex(headers, ['แบรนด์', 'ยี่ห้อ', 'brand', 'brand_name', 'ผู้ผลิต']);
   const barcodeIdx = findColumnIndex(headers, ['บาร์โค้ด', 'barcode', 'bar']);
+  const productCodeIdx = headers.findIndex(h => {
+    const headerStr = h.toLowerCase().trim();
+    if (headerStr.includes('บาร์โค้ด') || headerStr.includes('barcode')) return false;
+    return ['รหัสสินค้า', 'รหัส', 'sku', 'product code', 'product_code', 'item code'].some(kw => headerStr.includes(kw)) || headerStr === 'code';
+  });
   const unitIdx = findColumnIndex(headers, ['หน่วยสินค้า', 'หน่วยนับ', 'หน่วย', 'unit', 'unit_name']);
 
   // Extract raw values by identified indices
@@ -374,6 +380,7 @@ export function parseServiceRow(cells: string[], headers: string[], tabName: str
   let rawStatus = (statusIdx !== -1 && statusIdx < cells.length) ? cells[statusIdx].trim() : '';
   let rawBrand = (brandIdx !== -1 && brandIdx < cells.length) ? cells[brandIdx].trim() : '';
   let rawBarcode = (barcodeIdx !== -1 && barcodeIdx < cells.length) ? cells[barcodeIdx].trim() : '';
+  let rawProductCode = (productCodeIdx !== -1 && productCodeIdx < cells.length) ? cells[productCodeIdx].trim() : '';
   let rawUnit = (unitIdx !== -1 && unitIdx < cells.length) ? cells[unitIdx].trim() : '';
 
   // Positional fallback if headers were not present or matched:
@@ -456,7 +463,8 @@ export function parseServiceRow(cells: string[], headers: string[], tabName: str
     images: allImageUrls.length > 0 ? allImageUrls : (rawImage ? [getDirectImageUrl(rawImage)] : []),
     status: rawStatus ? rawStatus.toLowerCase().trim() : undefined,
     brand: rawBrand || undefined,
-    barcode: rawBarcode || undefined
+    barcode: rawBarcode || undefined,
+    productCode: rawProductCode || undefined
   };
 }
 
@@ -547,7 +555,12 @@ export async function fetchSheetData(forceRefresh = false): Promise<SheetItem[]>
         const imageIdx = findColumnIndex(headers, ['link รูปภาพ', 'รูปภาพ', 'รูป', 'link รูป', 'image', 'picture', 'url']);
         const statusIdx = findColumnIndex(headers, ['status', 'สถานะ', 'สเตตัส']);
         const brandIdx = findColumnIndex(headers, ['แบรนด์', 'ยี่ห้อ', 'brand', 'brand_name', 'ผู้ผลิต']);
-        const barcodeIdx = findColumnIndex(headers, ['บาร์โค้ด', 'barcode']);
+        const barcodeIdx = findColumnIndex(headers, ['บาร์โค้ด', 'barcode', 'bar code']);
+        const productCodeIdx = headers.findIndex(h => {
+          const headerStr = h.toLowerCase().trim();
+          if (headerStr.includes('บาร์โค้ด') || headerStr.includes('barcode')) return false;
+          return ['รหัสสินค้า', 'รหัส', 'sku', 'product code', 'product_code', 'item code'].some(kw => headerStr.includes(kw)) || headerStr === 'code';
+        });
         const unitIdx = findColumnIndex(headers, ['หน่วยสินค้า', 'หน่วยนับ', 'หน่วย', 'unit', 'unit_name']);
 
         const tabItems: SheetItem[] = [];
@@ -573,6 +586,7 @@ export async function fetchSheetData(forceRefresh = false): Promise<SheetItem[]>
           // Column E in Google Sheets corresponds to index 4 (บาร์โค้ด)
           const finalBarcodeIdx = barcodeIdx !== -1 ? barcodeIdx : 4;
           const rawBarcode = (finalBarcodeIdx !== -1 && finalBarcodeIdx < cells.length) ? cells[finalBarcodeIdx].trim() : '';
+          const rawProductCode = (productCodeIdx !== -1 && productCodeIdx < cells.length) ? cells[productCodeIdx].trim() : '';
           
           // Column D in Google Sheets corresponds to index 3 (0-indexed: A=0, B=1, C=2, D=3)
           const finalUnitIdx = unitIdx !== -1 ? unitIdx : 3;
@@ -627,7 +641,8 @@ export async function fetchSheetData(forceRefresh = false): Promise<SheetItem[]>
             images: parsedImages,
             status: rawStatus ? rawStatus.toLowerCase().trim() : undefined,
             brand: rawBrand || undefined,
-            barcode: rawBarcode || undefined
+            barcode: rawBarcode || undefined,
+            productCode: rawProductCode || undefined
           });
         }
         return tabItems;

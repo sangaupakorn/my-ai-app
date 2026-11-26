@@ -265,6 +265,48 @@ function getItemBrand(item: SheetItem): string {
   return 'แบรนด์อื่นๆ';
 }
 
+function matchesProductSearch(item: SheetItem, query: string): boolean {
+  const normalizedQuery = query.trim().toLowerCase();
+  if (!normalizedQuery) return true;
+
+  const searchableFields = [
+    item.name,
+    item.barcode,
+    item.productCode,
+    item.brand,
+    item.note,
+    item.subCategory,
+    item.tabName,
+  ]
+    .filter((v): v is string => typeof v === 'string' && v.trim() !== '')
+    .map(v => v.toLowerCase());
+
+  const compactQuery = normalizedQuery.replace(/[\s\-_]+/g, '');
+
+  const matchesSingleField = (term: string, compactTerm: string) =>
+    searchableFields.some(
+      field =>
+        field.includes(term) ||
+        (compactTerm !== '' && field.replace(/[\s\-_]+/g, '').includes(compactTerm))
+    );
+
+  // Match partial name, partial barcode, partial product code, brand, or note
+  if (matchesSingleField(normalizedQuery, compactQuery)) {
+    return true;
+  }
+
+  // Multi-word partial matching across all searchable fields
+  const tokens = normalizedQuery.split(/\s+/).filter(Boolean);
+  if (tokens.length > 1) {
+    return tokens.every(token => {
+      const compactToken = token.replace(/[\s\-_]+/g, '');
+      return matchesSingleField(token, compactToken);
+    });
+  }
+
+  return false;
+}
+
 function getSubCategoryHeading(tab: string): string {
   let cleanTab = tab;
   if (cleanTab.endsWith('และอุปกรณ์')) {
@@ -474,6 +516,11 @@ export default function App() {
   const handleNavigate = (page: 'home' | 'services' | 'products' | 'estimation', scrollToReviews = false, isBack = false) => {
     // Record current scroll position
     scrollPositions.current[currentPage] = window.scrollY;
+
+    if (page === 'home' || scrollToReviews || (currentPage === 'home' && (page === 'products' || page === 'services'))) {
+      setSearchQuery('');
+      setServiceSearchQuery('');
+    }
 
     setCurrentPage(page);
     
@@ -696,10 +743,8 @@ export default function App() {
       }
     }
 
-    // 4. Search query filter
-    const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                          (item.note && item.note.toLowerCase().includes(searchQuery.toLowerCase()));
-    if (!matchesSearch) return false;
+    // 4. Search query filter (supports partial name, partial barcode, product code, brand, note)
+    if (!matchesProductSearch(item, searchQuery)) return false;
 
     // 5. Promo/Clearance status filter
     if (productFilter === 'clearance') {
@@ -1070,7 +1115,7 @@ export default function App() {
                         </div>
                         <input
                           type="text"
-                          placeholder="ค้นหาชื่อสินค้า คีย์เวิร์ด หรือยี่ห้อ เช่น ปูน, TOA, Bosch..."
+                          placeholder="ค้นหาชื่อสินค้า บาร์โค้ด รหัสสินค้า หรือยี่ห้อ เช่น สกรู, 200303, TOA..."
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
                           className="block w-full pl-9 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm placeholder-gray-400 focus:outline-none focus:border-red-600 focus:bg-white transition-all text-gray-900"
