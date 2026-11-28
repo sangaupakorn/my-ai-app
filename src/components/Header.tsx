@@ -32,7 +32,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
             onClick={() => handleNavClick('home')}
           >
             <img 
-              src="https://fmvxnffsaelhwkwauvhi.supabase.co/storage/v1/object/public/products/Untitled%20folder/logo.png"
+              src="https://fmvxnffsaelhwkwauvhi.supabase.co/storage/v1/object/public/products/logo/logo.png"
               alt="Sukhothai Sangapukan Logo" 
               referrerPolicy="no-referrer"
               className="w-10 h-10 rounded-full border border-red-500 object-cover shadow-sm shrink-0"
