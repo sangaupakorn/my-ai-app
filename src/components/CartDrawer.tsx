@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { getDirectImageUrl } from '../data';
+import ProductImage from './ProductImage';
 
 export default function CartDrawer() {
   const { 
@@ -116,11 +117,12 @@ export default function CartDrawer() {
                   <div key={item.id} className="pt-4 first:pt-0 flex gap-3.5 items-start">
                     {/* Thumbnail */}
                     <div className="w-16 h-16 rounded-xl overflow-hidden bg-gray-100 border border-gray-150 shrink-0">
-                      <img
-                        src={imageUrl || 'https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=200&q=80'}
+                      <ProductImage
+                        src={imageUrl}
                         alt={item.name}
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover"
+                        compact
                       />
                     </div>
 

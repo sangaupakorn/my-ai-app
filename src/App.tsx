@@ -810,7 +810,7 @@ export default function App() {
                  <section id="hero-section" className="relative overflow-hidden border-b border-red-950 text-white py-16 md:py-28 shrink-0 min-h-[500px] flex items-center">
                    {/* Full-width Background Image */}
                    <img 
-                     src="https://i.postimg.cc/wvB0tBZc/Chat-GPT-Image-29-m-kh-2569-15-44-09-copy.png"
+                     src="https://fmvxnffsaelhwkwauvhi.supabase.co/storage/v1/object/public/products/Untitled%20folder/ChatGPT%20Image.png"
                      alt="สุโขทัยแสงอุปกรณ์ Hero Background"
                      referrerPolicy="no-referrer"
                      className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"

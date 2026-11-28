@@ -7,6 +7,7 @@ import React from 'react';
 import { Tag, ShoppingBag, Plus } from 'lucide-react';
 import { SheetItem, getDirectImageUrl } from '../data';
 import { useCart } from '../context/CartContext';
+import ProductImage from './ProductImage';
 
 interface ItemCardProps {
   key?: string;
@@ -44,11 +45,12 @@ export default function ItemCard({ item, onClick }: ItemCardProps) {
 
       {/* Image container */}
       <div className="w-full h-32 bg-gray-50 rounded mb-2.5 overflow-hidden shrink-0 relative">
-        <img
-          src={imageUrl || 'https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=600&q=80'}
+        <ProductImage
+          src={imageUrl}
           alt={item.name}
           referrerPolicy="no-referrer"
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          fallbackClassName="rounded"
           loading="lazy"
         />
       </div>

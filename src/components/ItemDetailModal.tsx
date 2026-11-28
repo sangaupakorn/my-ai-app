@@ -7,6 +7,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Calendar, ShoppingCart, Tag, ZoomIn, Heart, ShieldCheck, ArrowRight, ChevronLeft, ChevronRight, Plus, Minus, ShoppingBag } from 'lucide-react';
 import { SheetItem, getDirectImageUrl } from '../data';
 import { useCart } from '../context/CartContext';
+import ProductImage from './ProductImage';
 
 interface ItemDetailModalProps {
   item: SheetItem | null;
@@ -327,11 +328,12 @@ export default function ItemDetailModal({ item, onClose, onBook }: ItemDetailMod
                     className="w-full h-full cursor-zoom-in relative"
                     title="คลิกที่รูปภาพเพื่อดูภาพขนาดใหญ่"
                   >
-                    <img
-                      src={currentImageUrl || 'https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=600&q=80'}
+                    <ProductImage
+                      src={currentImageUrl}
                       alt={item.name}
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-102"
+                      fallbackClassName="!border-0"
                     />
                     <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all">
                       <div className="bg-white/95 px-3 py-1.5 rounded-full shadow-md flex items-center space-x-1.5 text-xs font-semibold text-gray-800 transform scale-95 group-hover:scale-100 transition-all duration-300">
@@ -595,11 +597,12 @@ export default function ItemDetailModal({ item, onClose, onBook }: ItemDetailMod
 
           {/* Main big image */}
           <div className="relative max-w-4xl max-h-[80vh] px-4" onClick={(e) => e.stopPropagation()}>
-            <img
-              src={currentImageUrl || 'https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=1200&q=90'}
+            <ProductImage
+              src={currentImageUrl}
               alt={item.name}
               referrerPolicy="no-referrer"
               className="max-w-full max-h-[80vh] object-contain rounded-lg shadow-2xl border border-white/10"
+              fallbackClassName="!w-72 !h-72 sm:!w-96 sm:!h-96 rounded-lg shadow-2xl border border-gray-200"
             />
 
             {/* Lightbox navigation arrows */}
